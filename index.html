@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Puppy Motivation Game</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #ffe4ec, #fef6e4);
+      font-family: "Poppins", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* 🎉 HERO SECTION */
+    .hero {
+      width: 100%;
+      text-align: center;
+      padding: 20px;
+      background: linear-gradient(90deg, #ff6f61, #ffb347);
+      color: white;
+      font-size: clamp(20px, 6vw, 50px);
+      font-weight: 700;
+      text-shadow: 2px 2px 6px rgba(0,0,0,0.2);
+      animation: heroGlow 2s infinite alternate;
+    }
+
+    @keyframes heroGlow {
+      from { text-shadow: 0 0 5px #fff, 0 0 10px #ffd166; }
+      to   { text-shadow: 0 0 15px #fff, 0 0 30px #ff6f61; }
+    }
+
+    .box {
+      margin-top: 5vh;
+      position: relative;
+      padding: 25px 20px;
+      border-radius: 20px;
+      border: 3px solid #ffb6c1;
+      background: #fff;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+      animation: float 3s ease-in-out infinite;
+      z-index: 2;
+      max-width: 90%;
+      transition: all 0.3s ease;
+    }
+
+    @media (min-width: 900px) {
+      body {
+        justify-content: center;
+      }
+      .box {
+        margin-top: 0;
+      }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .puppy {
+      font-size: clamp(60px, 18vw, 150px);
+      margin-bottom: 15px;
+      display: inline-block;
+      animation: wag 1s infinite alternate;
+      transition: transform 0.5s ease;
+    }
+
+    @keyframes wag {
+      from { transform: rotate(-10deg); }
+      to { transform: rotate(10deg); }
+    }
+
+    .puppy.jump { animation: jump 0.6s ease; }
+    @keyframes jump {
+      0% { transform: translateY(0) scale(1); }
+      30% { transform: translateY(-25px) scale(1.1); }
+      60% { transform: translateY(0) scale(1); }
+      100% { transform: translateY(-8px) scale(1.05); }
+    }
+
+    .puppy.mad { animation: madShake 0.4s infinite; }
+    @keyframes madShake {
+      0% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      50% { transform: translateX(10px); }
+      75% { transform: translateX(-10px); }
+      100% { transform: translateX(0); }
+    }
+
+    .speech-bubble {
+      display: inline-block;
+      background: #fff8e7;
+      border: 2px solid #ffb347;
+      border-radius: 15px;
+      padding: 12px 15px;
+      font-size: clamp(14px, 4vw, 22px);
+      font-weight: 600;
+      color: #ff6f61;
+      min-width: 70%;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      margin-bottom: 15px;
+    }
+
+    .choices {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: clamp(10px, 3vw, 18px) clamp(15px, 4vw, 25px);
+      font-size: clamp(14px, 5vw, 22px);
+      font-weight: bold;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      flex: 1;
+      min-width: 40%;
+    }
+
+    .yes { background: #06d6a0; color: white; }
+    .no { background: #ef476f; color: white; }
+
+    /* Confetti */
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 16px;
+      opacity: 0.9;
+      top: -10px;
+      animation: fall 3s linear forwards;
+      z-index: 1;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="hero">Go lang ng go with TNT Tinne! 💪✨</div>
+
+  <div class="box">
+    <div class="puppy" id="puppy">🐶</div>
+    <div class="speech-bubble" id="bubble">Future RPF — Yes or No?</div>
+    <div class="choices">
+      <button class="yes" onclick="accept()">Yes</button>
+      <button class="no" id="noBtn" onclick="moveNo()">No</button>
+    </div>
+  </div>
+
+  <audio id="popSound" src="https://www.soundjay.com/button/sounds/button-16.mp3" preload="auto"></audio>
+
+  <script>
+    let noClicks = 0;
+
+    function moveNo() {
+      const noBtn = document.getElementById("noBtn");
+      const puppy = document.getElementById("puppy");
+      const bubble = document.getElementById("bubble");
+
+      noClicks++;
+
+      const offsetX = (Math.random() * 200 - 100); 
+      const offsetY = (Math.random() * 100 - 50);
+      noBtn.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+
+      if (noClicks === 2) {
+        bubble.innerHTML = "😡 Nganong dili man ka?";
+        puppy.textContent = "😡";
+        puppy.classList.add("mad");
+
+        // 📳 Vibrate phone if supported
+        if (navigator.vibrate) {
+          navigator.vibrate([200, 100, 200]); 
+        }
+      }
+    }
+
+    function accept() {
+      const bubble = document.getElementById("bubble");
+      const sound = document.getElementById("popSound");
+      const puppy = document.getElementById("puppy");
+
+      sound.currentTime = 0;
+      sound.play();
+
+      if (puppy.classList.contains("mad")) {
+        puppy.classList.remove("mad");
+        puppy.textContent = "🐶";
+      }
+
+      puppy.classList.add("jump");
+      setTimeout(() => puppy.classList.remove("jump"), 600);
+
+      bubble.innerHTML = "🎉 You got this, Tinne! 🎉";
+
+      for (let i = 0; i < 80; i++) {
+        const confetti = document.createElement("div");
+        confetti.classList.add("confetti");
+        document.body.appendChild(confetti);
+
+        const colors = ["#ff6f61", "#ffd166", "#06d6a0", "#118ab2", "#ef476f"];
+        confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.left = Math.random() * window.innerWidth + "px";
+        confetti.style.animationDuration = (Math.random() * 2 + 2) + "s";
+
+        setTimeout(() => confetti.remove(), 3000);
+      }
+    }
+  </script>
+</body>
+</html>
